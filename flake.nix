@@ -32,11 +32,23 @@
         }
       ];
 
-      flake.overlays.default = final: _prev: {
-        eden = final.callPackage ./package.nix {
-          deps = import ./deps { pkgs = final; };
+      flake.overlays =
+        let
+          fixes = ./overlays;
+          fixOverlays = map (name: (import (fixes + "/${name}")).overlay) (
+            builtins.filter (inputs.nixpkgs.lib.hasSuffix ".nix") (
+              builtins.attrNames (if builtins.pathExists fixes then builtins.readDir fixes else { })
+            )
+          );
+        in
+        {
+          default = inputs.nixpkgs.lib.composeManyExtensions ([ self.overlays.probe ] ++ fixOverlays);
+          probe = final: _prev: {
+            eden = final.callPackage ./package.nix {
+              deps = import ./deps { pkgs = final; };
+            };
+          };
         };
-      };
       flake.nixosModules.default = import ./module.nix;
 
       perSystem =
@@ -49,9 +61,7 @@
           ...
         }:
         {
-          packages.eden = pkgs.callPackage ./package.nix {
-            deps = import ./deps { inherit pkgs; };
-          };
+          packages.eden = (pkgs.appendOverlays [ self.overlays.default ]).eden;
           packages.default = self'.packages.eden;
 
           # Upstream's own manifest, vendored verbatim: its git shas are not words.
