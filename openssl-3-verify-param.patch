@@ -1,0 +1,33 @@
+ssl: reach the verification parameters through OpenSSL 3's calls
+
+Upstream replaced the deprecated SSL_set1_host with OpenSSL 4's
+SSL_set1_dnsname and SSL_set1_ipaddr, which OpenSSL 3 does not declare,
+while its build still accepts OpenSSL 3.0.0. OpenSSL 4 implements both
+as X509_VERIFY_PARAM_set1_host and X509_VERIFY_PARAM_set1_ip on the
+connection's parameters, which OpenSSL 3 and 4 both provide, so the
+calls below behave the same on either.
+
+Upstream: git.eden-emu.dev/eden-emu/eden commit 7a14df1 (#4855).
+
+--- a/src/core/hle/service/ssl/ssl_backend_openssl.cpp
++++ b/src/core/hle/service/ssl/ssl_backend_openssl.cpp
+@@ -157,7 +157,7 @@
+ 
+     Result SetHostName(const char* hostname) override {
+         if (!skip_cert_verification) {
+-            if (!SSL_set1_dnsname(ssl, hostname)) {
++            if (!X509_VERIFY_PARAM_set1_host(SSL_get0_param(ssl), hostname, 0)) {
+                 LOG_ERROR(Service_SSL, "SSL_set1_host({}) failed", hostname);
+                 return CheckOpenSSLErrors();
+             }
+@@ -189,8 +189,8 @@
+                     skip_cert_verification);
+         if (skip_cert_verification) {
+             SSL_set_verify(ssl, SSL_VERIFY_NONE, nullptr);
+-            SSL_set1_ipaddr(ssl, nullptr);
+-            SSL_set1_dnsname(ssl, nullptr);
++            X509_VERIFY_PARAM_set1_ip(SSL_get0_param(ssl), nullptr, 0);
++            X509_VERIFY_PARAM_set1_host(SSL_get0_param(ssl), nullptr, 0);
+             SSL_set_hostflags(ssl, 0);
+         } else {
+             SSL_set_verify(ssl, SSL_VERIFY_PEER, nullptr);
