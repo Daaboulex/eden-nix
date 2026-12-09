@@ -48,8 +48,8 @@
 }:
 
 let
-  rev = "34de325f733e0edd07dacbd3feb82328d99573de";
-  version = "0.2.1-unstable-2026-12-07";
+  rev = "40895a4a1eb4e494d1cf258e23b6272265e99cde";
+  version = "0.2.1-unstable-2026-12-09";
 
   bundled = lib.filter (key: deps ? ${key}) staged;
   staged = [
@@ -92,7 +92,7 @@ stdenv.mkDerivation {
     owner = "eden-emu";
     repo = "eden";
     inherit rev;
-    hash = "sha256-PJbxNSYYXSjy71nS+X+t/4QvqyinCYDEprPFOAcTL44=";
+    hash = "sha256-q9i2fxRdF3De8TjCnCQHyKPN5GCc+NboVs+9beEVDrg=";
     fetchSubmodules = true;
   };
 
