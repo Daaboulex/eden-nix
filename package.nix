@@ -103,13 +103,15 @@ stdenv.mkDerivation {
     qt6Packages.wrapQtAppsHook
     wrapGAppsHook3
     makeWrapper
-    qt6Packages.qttools
     glslang
     protobuf
     wayland-scanner
   ];
 
   buildInputs = [
+    # why: qtbase propagates nixpkgs' default openssl, and CMake takes the first one listed
+    openssl
+
     qt6Packages.qtbase
     qt6Packages.qtcharts
     qt6Packages.qtmultimedia
@@ -131,7 +133,6 @@ stdenv.mkDerivation {
     libzip
     lz4
     nv-codec-headers-12
-    openssl
     zlib
     zstd
 
