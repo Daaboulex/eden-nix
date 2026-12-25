@@ -5,6 +5,11 @@ built from upstream's master branch. It is for NixOS users who want Eden
 installed declaratively, through a module. It also carries a dev shell for
 building Eden's Android APK on NixOS.
 
+nixpkgs carries Eden too, as `pkgs.eden`, at upstream's releases. This flake
+follows the master branch, so a change arrives before upstream releases it, and
+adds the module and the Android shell. Its overlay replaces nixpkgs' `pkgs.eden`
+with this build.
+
 The flake declares `x86_64-linux` and `aarch64-linux`. A new upstream revision
 reaches `main` only after the checks and a full build have passed. Nothing here
 starts the emulator or a game, so whether a given game runs is untested.
@@ -34,7 +39,8 @@ Then add the overlay, import the module and switch it on:
 ```
 
 This installs Eden with its desktop entry and its udev rules for controllers.
-The module takes its package from `pkgs.eden`, which the overlay provides.
+The module takes its package from `pkgs.eden`. The overlay puts this flake's
+build there. Without the overlay, the module installs nixpkgs' release.
 
 To try Eden without installing it, build it from a clone:
 
