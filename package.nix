@@ -51,8 +51,7 @@ let
   rev = "8bc56280e7287cc887479d5a2821858e279c67d8";
   version = "0.2.1-unstable-2026-12-22";
 
-  bundled = lib.filter (key: deps ? ${key}) staged;
-  staged = [
+  bundled = [
     "enet"
     "simpleini"
     "cubeb"
@@ -60,12 +59,10 @@ let
     "spirv-headers"
     "vulkan-memory-allocator"
     "gamemode"
-    "frozen"
     "quazip"
     "libusb"
     "hydrocarbon"
     "jacinth"
-    "cpp-jwt"
     "sdl3"
     "sirit"
     "reshade"
@@ -79,9 +76,11 @@ let
 
   stage =
     key:
-    "stageDep ${deps.${key}.archive} ${deps.${key}.cacheDir} ${
-      lib.escapeShellArgs deps.${key}.patches
-    }";
+    let
+      dep =
+        deps.${key} or (throw "package.nix bundles ${key}, which upstream's cpmfile.json does not list");
+    in
+    "stageDep ${dep.archive} ${dep.cacheDir} ${lib.escapeShellArgs dep.patches}";
 in
 stdenv.mkDerivation {
   pname = "eden";

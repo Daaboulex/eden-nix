@@ -75,9 +75,12 @@ Actions. What it tracks is the Gitea commits of
   to `main`.
 - A dependency Eden newly bundles surfaces as a configure-time download attempt
   in the sandbox, so the build fails instead of fetching silently.
-- A bundled dependency that upstream renames or removes fails earlier, before
-  the source is fetched, and the updater says that the manifest no longer
-  matches `package.nix`.
+- A dependency that upstream's manifest no longer lists is dropped from the
+  `bundled` list in `package.nix`, and the update goes on to its build. That
+  build fails when Eden still needs it.
+- A name in `bundled` that the manifest does not list fails the evaluation, and
+  the error names it. This is what happens when upstream drops `xbyak` or
+  `oaknut`: each serves one system, and the updater does not remove them.
 - When more than one fixed-output hash mismatches, a manifest hash disagrees
   with its archive, and the updater stops for manual review.
 - If the build passes, changes are pushed directly to `main`.

@@ -39,8 +39,9 @@ output "upstream_url" "https://$HOST/$OWNER/$REPO"
 CURRENT_REV=$(grep -oP 'rev\s*=\s*"\K[0-9a-f]+' package.nix | head -1 || true)
 CURRENT_VERSION=$(grep -oP 'version\s*=\s*"\K[^"]+' package.nix | head -1 || true)
 CURRENT_HASH=$(grep -oP 'hash\s*=\s*"\Ksha256-[^"]+' package.nix | head -1 || true)
-if [ -z "$CURRENT_REV" ] || [ -z "$CURRENT_VERSION" ] || [ -z "$CURRENT_HASH" ]; then
-  err "Could not read current rev/version/hash from package.nix"
+BUNDLED=$(sed -n '/^  bundled = \[$/,/^  \]$/s/^    "\(.*\)"$/\1/p' package.nix)
+if [ -z "$CURRENT_REV" ] || [ -z "$CURRENT_VERSION" ] || [ -z "$CURRENT_HASH" ] || [ -z "$BUNDLED" ]; then
+  err "Could not read current rev/version/hash or the bundled list from package.nix"
   output "updated" "false"
   output "error_type" "version-read"
   exit 1
@@ -105,6 +106,12 @@ if ! curl -sfL --retry 3 --retry-all-errors "$MANIFEST_URL" -o deps/cpmfile.json
 fi
 log "Vendored cpmfile.json at $NEW_REV ($(jq 'keys | length' deps/cpmfile.json) entries)"
 
+DROPPED=$(jq -r --arg bundled "$BUNDLED" '($bundled | split("\n")) - keys | .[]' deps/cpmfile.json)
+for name in $DROPPED; do
+  sed -i "/^    \"$name\"\$/d" package.nix
+  log "Upstream no longer bundles $name: dropped from package.nix"
+done
+
 DUMMY_HASH="sha256-AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA="
 sed -i "s|hash = \"${CURRENT_HASH}\"|hash = \"${DUMMY_HASH}\"|" package.nix
 BUILD_OUTPUT=$(nix build .#default --no-link 2>&1 || true)
@@ -115,7 +122,7 @@ if [ -z "$NEW_HASH" ]; then
     err "The source fetch failed without a new hash; the build output is above"
     output "error_type" "hash-extraction"
   else
-    err "The build failed before the source was fetched, so no new hash exists: upstream's cpmfile.json at $NEW_REV no longer matches package.nix (a bundled dependency added, renamed or removed). The build output is above"
+    err "The build failed before the source was fetched, so no new hash exists: package.nix bundles a dependency that upstream's cpmfile.json at $NEW_REV does not list, or an entry of that file cannot be fetched. The build output is above"
     output "error_type" "eval-error"
   fi
   exit 1
