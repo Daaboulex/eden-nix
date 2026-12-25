@@ -11,8 +11,8 @@ adds the module and the Android shell. Its overlay replaces nixpkgs' `pkgs.eden`
 with this build.
 
 The flake declares `x86_64-linux` and `aarch64-linux`. A new upstream revision
-reaches `main` only after the checks and a full build have passed. Nothing here
-starts the emulator or a game, so whether a given game runs is untested.
+reaches `main` only after the checks and a full build have passed. The checks
+open Eden's window and start no game, so whether a given game runs is untested.
 
 ## Install
 

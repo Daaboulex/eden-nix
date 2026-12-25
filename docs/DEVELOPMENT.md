@@ -24,7 +24,9 @@ The flake follows `nixos-unstable` and declares `x86_64-linux` and
 ## Checks
 
 `checks.module-eval-nixos` evaluates the NixOS module with
-`programs.eden.enable = true` against the flake's own overlay. The lint hooks
+`programs.eden.enable = true` against the flake's own overlay.
+`checks.gui-starts-bare` starts the built Eden in a session without a desktop,
+a GPU or a user's files and fails when its window does not open. The lint hooks
 and the remaining checks come from
 [nix-packaging-standard](https://github.com/Daaboulex/nix-packaging-standard),
 which the flake imports as `std`.

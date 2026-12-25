@@ -157,6 +157,11 @@
             module = ./module.nix;
             config.programs.eden.enable = true;
           };
+
+          checks.gui-starts-bare = inputs.std.lib.guiStartsBare {
+            inherit pkgs;
+            app = self'.packages.eden;
+          };
         };
     };
 }
