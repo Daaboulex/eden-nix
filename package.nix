@@ -203,6 +203,7 @@ stdenv.mkDerivation {
     "-DUSE_DISCORD_PRESENCE=ON"
     "-DENABLE_UPDATE_CHECKER=OFF"
     "-DENABLE_WEB_SERVICE=ON"
+    # why: a newer compiler brings new warnings, and upstream's default turns each into an error
     "-DENABLE_WERROR=OFF"
   ];
 

@@ -45,8 +45,10 @@ arguments to the Qt wrapper.
 Switched off in [`package.nix`](../package.nix):
 
 - Eden's update checker (`ENABLE_UPDATE_CHECKER`)
-- the tests (`YUZU_TESTS`)
-- warnings as errors (`ENABLE_WERROR`)
+- the tests (`YUZU_TESTS`): the package runs none, and nixpkgs' `eden` leaves
+  them out because some are flaky
+- warnings as errors (`ENABLE_WERROR`): the compiler moves with nixpkgs, and a
+  new one brings warnings that would stop the build
 
 Switched on: the Qt interface with its translations, Qt Multimedia and Qt
 WebEngine, cubeb, Discord presence and the web service.
