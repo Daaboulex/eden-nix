@@ -44,13 +44,12 @@ arguments to the Qt wrapper.
 
 Switched off in [`package.nix`](../package.nix):
 
-- the interface translations (`ENABLE_QT_TRANSLATION`)
 - Eden's update checker (`ENABLE_UPDATE_CHECKER`)
 - the tests (`YUZU_TESTS`)
 - warnings as errors (`ENABLE_WERROR`)
 
-Switched on: the Qt interface with Qt Multimedia and Qt WebEngine, cubeb,
-Discord presence and the web service.
+Switched on: the Qt interface with its translations, Qt Multimedia and Qt
+WebEngine, cubeb, Discord presence and the web service.
 
 ## The module
 

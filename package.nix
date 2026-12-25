@@ -94,10 +94,14 @@ stdenv.mkDerivation {
     fetchSubmodules = true;
   };
 
+  # why: qttools propagates nixpkgs' default openssl, which CMake would find before the package's own
+  strictDeps = true;
+
   nativeBuildInputs = [
     cmake
     ninja
     pkg-config
+    qt6Packages.qttools
     qt6Packages.wrapQtAppsHook
     wrapGAppsHook3
     makeWrapper
@@ -190,7 +194,7 @@ stdenv.mkDerivation {
     "-DYUZU_TESTS=OFF"
     "-DYUZU_BUILD_PRESET=generic"
     "-DENABLE_QT=ON"
-    "-DENABLE_QT_TRANSLATION=OFF"
+    "-DENABLE_QT_TRANSLATION=ON"
     "-DYUZU_USE_QT_MULTIMEDIA=ON"
     "-DYUZU_USE_QT_WEB_ENGINE=ON"
     "-DYUZU_USE_BUNDLED_SDL3=OFF"

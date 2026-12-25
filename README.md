@@ -84,7 +84,6 @@ no `--impure` flag is needed.
 
 - Firmware, keys and games are yours to supply.
 - The package follows upstream's master branch, not its tagged releases.
-- The interface translations are not built.
 - Eden's own update checker is switched off.
 
 ## When something does not work
