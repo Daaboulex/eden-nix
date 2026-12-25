@@ -112,6 +112,20 @@ for name in $DROPPED; do
   log "Upstream no longer bundles $name: dropped from package.nix"
 done
 
+GRADLE_URL="https://$HOST/$OWNER/$REPO/raw/commit/$NEW_REV/src/android/app/build.gradle.kts"
+if ! GRADLE=$(curl -sfL --retry 3 --retry-all-errors "$GRADLE_URL") ||
+  ! ANDROID=$(jq -ne --arg gradle "$GRADLE" '$gradle | {
+    cmake: capture("cmake \\{\\s+version = \"(?<v>[^\"]+)\"").v,
+    jdk: capture("sourceCompatibility = JavaVersion\\.VERSION_(?<v>[0-9]+)").v,
+    ndk: capture("ndkVersion = \"(?<v>[^\"]+)\"").v
+  }'); then
+  err "Could not read the CMake, JDK and NDK versions from $GRADLE_URL"
+  output "error_type" "android-versions"
+  exit 1
+fi
+printf '%s\n' "$ANDROID" >deps/android.json
+log "Android shell: $(jq -r 'to_entries | map("\(.key) \(.value)") | join(", ")' deps/android.json)"
+
 DUMMY_HASH="sha256-AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA="
 sed -i "s|hash = \"${CURRENT_HASH}\"|hash = \"${DUMMY_HASH}\"|" package.nix
 BUILD_OUTPUT=$(nix build .#default --no-link 2>&1 || true)

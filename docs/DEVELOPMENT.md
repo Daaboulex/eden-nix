@@ -42,12 +42,16 @@ SDK it composes holds:
 |---|---|
 | Platform | API 36 |
 | Build tools | 35.0.0 |
-| NDK | 28.2.13676358 |
-| CMake | 3.22.1 |
+| NDK | `ndk` in [`deps/android.json`](../deps/android.json) |
+| CMake | `cmake` in the same file |
 | ABI | arm64-v8a |
 
-Beside the SDK the shell carries nixpkgs' `jdk`, which is JDK 21 at the pinned
-nixpkgs, and `git`, `cacert`, `ninja`, `pkg-config`, `glslang` and `openssl`.
+Beside the SDK the shell carries nixpkgs' JDK of the version `jdk` in that file,
+and `git`, `cacert`, `ninja`, `pkg-config`, `glslang` and `openssl`.
+
+The three versions are the ones upstream's `src/android/app/build.gradle.kts`
+names at the pinned revision: the NDK and the CMake it sets for Gradle, and the
+Java version it compiles the app for.
 
 The shell sets `ANDROID_HOME` and `ANDROID_SDK_ROOT` to its writable copy of
 the SDK and `ANDROID_NDK_ROOT` to the NDK inside it. It sets `GRADLE_USER_HOME`
@@ -72,7 +76,10 @@ Actions. What it tracks is the Gitea commits of
   from the Actions tab: choose "Update", then "Run workflow".
 - [`scripts/update.sh`](../scripts/update.sh) reads the newest commit of
   upstream's branch from the Gitea API, bumps the pinned revision, re-vendors
-  upstream's `cpmfile.json` at that revision, and recomputes the source hash.
+  upstream's `cpmfile.json` at that revision, writes the versions of the Android
+  shell to `deps/android.json`, and recomputes the source hash.
+- An NDK or CMake version that the locked nixpkgs does not carry fails the
+  evaluation, so that update waits for a newer `flake.lock`.
 - The updater then runs `nix flake check`, then a full build, before any push
   to `main`.
 - A dependency Eden newly bundles surfaces as a configure-time download attempt

@@ -67,8 +67,8 @@ Every option, with its type and default: [docs/OPTIONS.md](docs/OPTIONS.md).
 ## Building the Android APK
 
 The `android` dev shell builds the Eden APK on NixOS. It provides the Android
-SDK (API 36), NDK 28, JDK 21, CMake and the environment variables the build
-needs.
+SDK (API 36), the NDK, CMake and JDK that upstream's build names at the packaged
+revision, and the environment variables the build needs.
 
 ```bash
 git clone --recurse-submodules https://git.eden-emu.dev/eden-emu/eden.git

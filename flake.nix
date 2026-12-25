@@ -94,22 +94,22 @@
                   allowUnfree = true;
                 };
               };
+              android = lib.importJSON ./deps/android.json;
               buildToolsVersion = "35.0.0";
-              cmakeVersion = "3.22.1";
               androidComposition = androidPkgs.androidenv.composeAndroidPackages {
                 buildToolsVersions = [ buildToolsVersion ];
                 platformVersions = [ "36" ];
-                cmakeVersions = [ cmakeVersion ];
+                cmakeVersions = [ android.cmake ];
                 abiVersions = [ "arm64-v8a" ];
                 includeNDK = true;
-                ndkVersion = "28.2.13676358";
+                ndkVersion = android.ndk;
               };
               androidSdk = androidComposition.androidsdk;
             in
             androidPkgs.mkShell {
               packages = with androidPkgs; [
                 androidSdk
-                jdk
+                androidPkgs."jdk${android.jdk}"
                 git
                 cacert
                 ninja
@@ -140,7 +140,7 @@
                 export ANDROID_HOME="$ANDROID_SDK_MUTABLE"
                 export ANDROID_SDK_ROOT="$ANDROID_SDK_MUTABLE"
                 export ANDROID_NDK_ROOT="$ANDROID_SDK_MUTABLE/ndk-bundle"
-                export PATH="${androidSdk}/libexec/android-sdk/cmake/${cmakeVersion}/bin:$PATH"
+                export PATH="${androidSdk}/libexec/android-sdk/cmake/${android.cmake}/bin:$PATH"
 
                 echo "Eden Android DevShell activated!"
                 echo "   ANDROID_HOME=$ANDROID_HOME"
