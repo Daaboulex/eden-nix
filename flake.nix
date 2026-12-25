@@ -126,11 +126,15 @@
                 export GRADLE_USER_HOME="$DEVSHELL_STATE/gradle"
                 export ANDROID_USER_HOME="$DEVSHELL_STATE/android"
                 export ANDROID_SDK_MUTABLE="$DEVSHELL_STATE/android-sdk"
-                if [ ! -d "$ANDROID_SDK_MUTABLE" ]; then
-                  echo "Creating mutable Android SDK copy (first time only)..."
+                if ! grep -qsxF "${androidSdk}" "$ANDROID_SDK_MUTABLE/.copied-from"; then
+                  echo "Copying the Android SDK to $ANDROID_SDK_MUTABLE..."
                   mkdir -p "$ANDROID_SDK_MUTABLE"
-                  cp -r ${androidSdk}/libexec/android-sdk/* "$ANDROID_SDK_MUTABLE/"
                   chmod -R u+w "$ANDROID_SDK_MUTABLE"
+                  rm -rf "$ANDROID_SDK_MUTABLE"
+                  mkdir "$ANDROID_SDK_MUTABLE"
+                  cp -r ${androidSdk}/libexec/android-sdk/* "$ANDROID_SDK_MUTABLE/" &&
+                    chmod -R u+w "$ANDROID_SDK_MUTABLE" &&
+                    echo "${androidSdk}" >"$ANDROID_SDK_MUTABLE/.copied-from"
                 fi
 
                 export ANDROID_HOME="$ANDROID_SDK_MUTABLE"

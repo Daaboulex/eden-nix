@@ -69,7 +69,9 @@ license accepted and unfree packages allowed. The package and the default dev
 shell use the ordinary import, so they stay free. This is also why entering the
 shell needs no `--impure` flag.
 
-On first entry the shell copies the SDK out of the Nix store into a writable
-directory, so that Gradle can install additional components, such as platform
-revisions, at run time. The copy, Gradle's home and the Android user home all
-sit in `.devshell/` at the root of the checkout the shell is entered from.
+The shell copies the SDK out of the Nix store into a writable directory, so that
+Gradle can install additional components, such as platform revisions, at run
+time. Most of that copy is links into the store, so the shell makes it again
+when the SDK it was copied from has changed. The copy, Gradle's home and the
+Android user home all sit in `.devshell/` at the root of the checkout the shell
+is entered from.

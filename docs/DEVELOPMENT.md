@@ -54,8 +54,10 @@ the SDK and `ANDROID_NDK_ROOT` to the NDK inside it. It sets `GRADLE_USER_HOME`
 and `ANDROID_USER_HOME`, points Gradle's aapt2 at the SDK's build tools through
 `GRADLE_OPTS`, and puts the SDK's CMake first on `PATH`.
 
-The first entry prints "Creating mutable Android SDK copy (first time only)..."
-while it copies the SDK. [DESIGN.md](DESIGN.md) says why the copy exists.
+The first entry, and the first one after the SDK changed, prints "Copying the
+Android SDK to" and the directory while it copies. A new copy replaces the old
+one, with everything Gradle installed there. [DESIGN.md](DESIGN.md) says why the
+copy exists.
 
 ## Updates
 
