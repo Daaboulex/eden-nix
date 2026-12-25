@@ -24,7 +24,6 @@
   zlib,
   zstd,
   libzip,
-  nv-codec-headers-12,
   protobuf,
   alsa-lib,
   libpulseaudio,
@@ -131,7 +130,6 @@ stdenv.mkDerivation {
     libva
     libzip
     lz4
-    nv-codec-headers-12
     zlib
     zstd
 
@@ -197,7 +195,6 @@ stdenv.mkDerivation {
     "-DYUZU_USE_QT_WEB_ENGINE=ON"
     "-DYUZU_USE_BUNDLED_SDL3=OFF"
     "-DYUZU_USE_BUNDLED_FFMPEG=OFF"
-    "-DYUZU_USE_EXTERNAL_FFMPEG=OFF"
     "-DENABLE_CUBEB=ON"
     "-DUSE_DISCORD_PRESENCE=ON"
     "-DENABLE_UPDATE_CHECKER=OFF"
