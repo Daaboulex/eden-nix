@@ -7,6 +7,9 @@
     "repo": "eden",
     "branch": "master"
   },
+  "alsoInNixpkgs": {
+    "eden": "Follows upstream's master branch instead of its releases, and comes with a NixOS module and a dev shell for the Android build."
+  },
   "description": "Eden packaged for NixOS - Nintendo Switch emulator flake with overlay, NixOS module, and daily auto-updates",
   "topics": [
     "nix",
