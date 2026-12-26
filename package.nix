@@ -47,8 +47,8 @@
 }:
 
 let
-  rev = "8bc56280e7287cc887479d5a2821858e279c67d8";
-  version = "0.2.1-unstable-2026-12-22";
+  rev = "db6678994b3e10eba37c7d7b39601c7224f966c1";
+  version = "0.2.1-unstable-2026-12-25";
 
   bundled = [
     "enet"
@@ -90,7 +90,7 @@ stdenv.mkDerivation {
     owner = "eden-emu";
     repo = "eden";
     inherit rev;
-    hash = "sha256-QOIIVt+fDNK9Vl3PjKV5IcaaxEjx3YcXMe7HnMqi+IU=";
+    hash = "sha256-1g7VEDthszc32iMKuOLIVS6QmCQ9geZ3hgBy/eKR0So=";
     fetchSubmodules = true;
   };
 
