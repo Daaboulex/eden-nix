@@ -16,6 +16,7 @@
   boost,
   ffmpeg,
   fmt,
+  gamemode,
   libopus,
   libusb1,
   libva,
@@ -72,6 +73,29 @@ let
   ]
   ++ lib.optional stdenv.hostPlatform.isx86_64 "xbyak"
   ++ lib.optional stdenv.hostPlatform.isAarch64 "oaknut";
+
+  openedByName = [
+    alsa-lib
+    dbus
+    gamemode
+    libdecor
+    libdrm
+    libGL
+    libpulseaudio
+    libusb1
+    libx11
+    libxcb
+    libxcursor
+    libxext
+    libxfixes
+    libxi
+    libxkbcommon
+    libxrandr
+    pipewire
+    udev
+    vulkan-loader
+    wayland
+  ];
 
   stage =
     key:
@@ -210,6 +234,11 @@ stdenv.mkDerivation {
   qtWrapperArgs = [
     "--prefix LD_LIBRARY_PATH : ${vulkan-loader}/lib"
   ];
+
+  # why: cubeb, SDL and the GameMode client are linked in and open their libraries at run time, so the build drops those paths as unused
+  postFixup = ''
+    patchelf --add-rpath ${lib.makeLibraryPath openedByName} $out/bin/.eden-wrapped $out/bin/.eden-cli-wrapped
+  '';
 
   dontWrapGApps = true;
   preFixup = ''

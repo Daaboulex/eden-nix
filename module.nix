@@ -22,7 +22,10 @@ in
 
   config = lib.mkIf cfg.enable {
     environment.systemPackages = [ cfg.package ];
-    # udev rules for controller (gamepad) hotplug access.
-    services.udev.packages = [ cfg.package ];
+    # why: upstream's own rule asks a raw HID node for a property only input nodes carry, so it opens no controller for motion controls
+    services.udev.packages = [
+      cfg.package
+      pkgs.game-devices-udev-rules
+    ];
   };
 }
