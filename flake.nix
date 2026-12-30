@@ -161,6 +161,7 @@
           checks.gui-starts-bare = inputs.std.lib.guiStartsBare {
             inherit pkgs;
             app = self'.packages.eden;
+            absent = { };
           };
         };
     };
