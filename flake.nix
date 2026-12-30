@@ -158,6 +158,34 @@
             config.programs.eden.enable = true;
           };
 
+          std.vm.controllers = {
+            usb = true;
+            emulate = true;
+            nodes.machine = {
+              imports = [ self.nixosModules.default ];
+              programs.eden = {
+                enable = true;
+                package = self'.packages.eden;
+              };
+              services.getty.autologinUser = "alice";
+              users.users.alice.isNormalUser = true;
+            };
+            testScript = ''
+              machine.wait_until_succeeds("loginctl list-sessions | grep alice")
+              for name, vendor, product in [
+                  ("Switch Pro Controller", "057e", "2009"),
+                  ("DualSense", "054c", "0ce6"),
+                  ("DualShock 4", "054c", "09cc"),
+              ]:
+                  with subtest(f"the user opens a {name}, whose motion sensors Eden reads through it"):
+                      controller = usb.plug(vendor, product, name)
+                      assert usb.opens("alice", controller.hidraw), controller
+
+              with subtest("a device that is no controller stays closed"):
+                  assert not usb.opens("alice", usb.plug("0fd9", "ffff").hidraw)
+            '';
+          };
+
           checks.gui-starts-bare = inputs.std.lib.guiStartsBare {
             inherit pkgs;
             app = self'.packages.eden;
